@@ -1,0 +1,20 @@
+# secrets and keys
+*.p8
+*.pem
+.env
+connections.toml
+profiles.yml
+terraform.tfvars
+# terraform
+.terraform/
+*.tfstate*
+.terraform.lock.hcl.bak
+# python / dbt
+.venv/
+__pycache__/
+target/
+dbt_packages/
+logs/
+# provider data (not committed)
+data/
+EOF
