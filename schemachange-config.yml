@@ -1,0 +1,9 @@
+config-version: 2
+
+schemachange:
+  root-folder: ./migrations
+  change-history-table: AIRLINE_DEV.SCHEMACHANGE.CHANGE_HISTORY
+  create-change-history-table: true
+  query-tag: schemachange
+  vars:
+    database: AIRLINE_DEV
