@@ -1,0 +1,48 @@
+# Copy to ~/.snowflake/connections.toml (Windows: %USERPROFILE%\.snowflake\connections.toml)
+# Used by the Snowflake CLI (`snow ... -c <name>`) and schemachange (`-C <name>`).
+# Never commit the real file. Private keys stay outside the repo.
+
+[assessment_admin]                       # bootstrap, Terraform checks, notebook fallback
+account = "<ORG>-<ACCOUNT>"
+user = "<YOUR_USER>"
+authenticator = "externalbrowser"        # or "snowflake" with a password prompt
+role = "ACCOUNTADMIN"
+warehouse = "COMPUTE_WH"
+
+[dev_deploy]                             # schemachange migrations in DEV
+account = "<ORG>-<ACCOUNT>"
+user = "SVC_DEV_DEPLOYER"
+authenticator = "SNOWFLAKE_JWT"
+private_key_file = "<PATH_TO_KEYS>/svc_dev_deployer.p8"
+role = "DEV_DEPLOYER"
+warehouse = "WH_TRANSFORM"
+database = "AIRLINE_DEV"
+
+[dev_load]                               # PUT files and CALL RAW.LOAD_ENTITY in DEV
+account = "<ORG>-<ACCOUNT>"
+user = "SVC_DEV_LOADER"
+authenticator = "SNOWFLAKE_JWT"
+private_key_file = "<PATH_TO_KEYS>/svc_dev_loader.p8"
+role = "DEV_LOADER"
+warehouse = "WH_LOAD"
+database = "AIRLINE_DEV"
+schema = "RAW"
+
+[prod_deploy]                            # normally only CI (GitHub environment "production")
+account = "<ORG>-<ACCOUNT>"
+user = "SVC_PROD_DEPLOYER"
+authenticator = "SNOWFLAKE_JWT"
+private_key_file = "<PATH_TO_KEYS>/svc_prod_deployer.p8"
+role = "PROD_DEPLOYER"
+warehouse = "WH_TRANSFORM"
+database = "AIRLINE_PROD"
+
+[prod_load]
+account = "<ORG>-<ACCOUNT>"
+user = "SVC_PROD_LOADER"
+authenticator = "SNOWFLAKE_JWT"
+private_key_file = "<PATH_TO_KEYS>/svc_prod_loader.p8"
+role = "PROD_LOADER"
+warehouse = "WH_LOAD"
+database = "AIRLINE_PROD"
+schema = "RAW"
