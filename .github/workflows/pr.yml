@@ -51,6 +51,7 @@ jobs:
           chmod 600 ~/.snowflake/connections.toml
 
       - name: Zero-copy clone of DEV (data + change history)
+        id: clone
         run: snow sql -c ci -q "CREATE OR REPLACE DATABASE $PR_DB CLONE AIRLINE_DEV"
 
       - name: Apply only the pending migrations to the clone
@@ -66,5 +67,5 @@ jobs:
         run: dbt build --target ci --profiles-dir .
 
       - name: Drop the clone
-        if: always()
+        if: always() && steps.clone.outcome != 'skipped'
         run: snow sql -c ci -q "DROP DATABASE IF EXISTS $PR_DB"
