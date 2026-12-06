@@ -1,0 +1,10 @@
+organization_name = "<ORGNAME>"
+account_name      = "<ACCOUNTNAME>"
+private_key_path  = "C:/Users/<you>/keys/tf_key.p8"
+demo_user         = "<USERNAME>"
+public_keys = {
+  DEV_DEPLOYER  = "<single-line public key>"
+  DEV_LOADER    = "<single-line public key>"
+  PROD_DEPLOYER = "<single-line public key>"
+  PROD_LOADER   = "<single-line public key>"
+}

@@ -3,12 +3,16 @@
 *.pem
 .env
 connections.toml
-profiles.yml
-terraform.tfvars
+*.tfvars
+!*.tfvars.example
 # terraform
 .terraform/
 *.tfstate*
-.terraform.lock.hcl.bak
+tfplan
+*.tfplan
+crash.log
+override.tf
+*_override.tf
 # python / dbt
 .venv/
 __pycache__/
@@ -17,4 +21,5 @@ dbt_packages/
 logs/
 # provider data (not committed)
 data/
-EOF
+# windows
+Thumbs.db
