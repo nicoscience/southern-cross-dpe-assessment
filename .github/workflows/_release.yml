@@ -19,8 +19,8 @@ jobs:
       SNOWFLAKE_PRIVATE_KEY_PATH: /tmp/sf_key.p8
       DBT_TARGET: ${{ inputs.env == 'PROD' && 'prod' || 'dev' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.11", cache: pip }
       - name: Install tools
         run: pip install -r requirements.txt && pipx install snowflake-cli

@@ -11,7 +11,8 @@ A small, production-shaped Snowflake platform that lands an external provider's 
 |---|---|
 | [`notebooks/southern_cross_dpe.ipynb`](notebooks/southern_cross_dpe.ipynb) | Step-by-step reproduction **and** evidence: every step ends with read-only queries against the live account |
 | [`docs/production-design.md`](docs/production-design.md) | How the CSV prototype becomes a REST API integration |
-| [`evidence/`](evidence/) | Screenshots of what a query cannot show (Terraform plan, PR checks, approval gate) |
+| [`notebooks/southern_cross_dpe.html`](notebooks/southern_cross_dpe.html) | The same notebook after a full run, with every output. Download it and open it in a browser |
+| [`evidence/`](evidence/) | Screenshots: grants, the failed and overflow loads, data-quality checks, masking under each role, PR #1 checks, the PROD approval gate |
 
 ```mermaid
 flowchart LR
@@ -34,7 +35,7 @@ flowchart LR
 
 ## 1. How to review or reproduce
 
-**Review without running anything:** read this README, then open the notebook. Its outputs are the evidence.
+**Review without running anything:** read this README, then open `notebooks/southern_cross_dpe.html` (the executed notebook) and `evidence/`. The `.ipynb` is committed with outputs cleared so it is ready to rerun.
 
 **Reproduce in your own Snowflake trial** (Enterprise edition: masking needs it). Follow the notebook top to bottom. In short:
 
@@ -130,6 +131,8 @@ Scenario (PR #1): an Analytics Engineer needs the new provider field `TERMINAL` 
 3. `V1.3.0__flights_add_terminal.sql` added (nullable, additive) → **green**.
 4. Merge → DEV released automatically → PROD **waited for approval** → released: migration first, then dbt, then checks.
 
+`V1.2.0__flights_add_aircraft_type.sql` is an earlier rehearsal of the same flow. It stays in the repo because applied migrations are immutable; the column is unused.
+
 Breaking changes (renames, drops) follow expand → migrate → contract across three releases.
 
 ---
@@ -180,14 +183,15 @@ bootstrap/        one-off ACCOUNTADMIN script (root of trust)
 terraform/        account-level objects; modules/env instantiated for DEV and PROD
 migrations/       schemachange: V* versioned (immutable once applied), R__ repeatable
 dbt/              staging models, macros (date parsing), tests
-dq/               data-quality checks
-tests/            access tests (masking, least privilege)
-notebooks/        walkthrough and evidence notebook
+dq/               data-quality checks (runnable script; same checks as the notebook)
+notebooks/        walkthrough notebook (.ipynb, outputs cleared) and its executed export (.html), incl. access and masking tests
 .github/workflows pr.yml (clone checks), deploy.yml + _release.yml (DEV → gated PROD)
-docs/             access model, change control, production design
+docs/             production design (REST API path)
 evidence/         screenshots
 ```
 
 ## Running cost and safety
 
 Warehouses are XSMALL with 60-second auto-suspend; an account resource monitor suspends at 100% of a 50-credit quota. No credentials are stored in the repo: private keys live outside it, CI keys are GitHub environment secrets, and `connections.toml`, `*.tfvars` and Terraform state are git-ignored.
+
+The provider files are synthetic sample data. Five unmasked passenger rows appear on purpose in the notebook export and in `evidence/33_MASKED_OFF_DEV_ENGINEER_PII_READER.png`, as proof that PII_READER unmasks. With real data those outputs would be cleared before sharing.
