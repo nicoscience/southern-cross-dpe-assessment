@@ -4,6 +4,9 @@ Southern Cross Health Society · Data Platform Engineer take-home exercise · Ni
 
 A small, production-shaped Snowflake platform that lands an external provider's flight and passenger data, protects passenger PII by default, makes every load traceable and repeatable, and ships schema changes together with the dbt models that depend on them.
 
+![schemaChange](evidence\CASE_schemachange_dbt.png)
+
+
 | Start here | What it is |
 |---|---|
 | [`notebooks/southern_cross_dpe.ipynb`](notebooks/southern_cross_dpe_walkthrough.ipynb) | Step-by-step reproduction **and** evidence: every step ends with read-only queries against the live account |
@@ -50,6 +53,8 @@ Prerequisites: Git, Terraform ≥ 1.5, Python 3.11, OpenSSL, the Snowflake CLI, 
 ---
 
 ## 2. Main decisions and assumptions
+
+![ThreeLayers](evidence\CASE_three_layers.png)
 
 ### One tool per object type
 
