@@ -1,0 +1,13 @@
+name: airline
+version: "1.0.0"
+config-version: 2
+profile: airline
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+models:
+  airline:
+    staging:
+      +schema: STAGING
+      +materialized: view    # views: masking is evaluated for whoever queries

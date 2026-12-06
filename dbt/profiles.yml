@@ -1,0 +1,15 @@
+airline:
+  target: dev
+  outputs:
+    dev: &sf
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE') }}"
+      warehouse: WH_TRANSFORM
+      database: "{{ env_var('DBT_DATABASE') }}"
+      schema: STAGING
+      threads: 4
+    ci: *sf
+    prod: *sf

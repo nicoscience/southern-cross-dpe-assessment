@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_flights
+    description: "Typed, deduplicated flights. Malformed rows excluded; ambiguous dates NULL and flagged."
+    columns:
+      - name: flight_id
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_passengers
+    description: "Typed passengers. PII masked by tag at query time; orphans kept with flight_found = false."
+    columns:
+      - name: passenger_id
+        tests:
+          - not_null
+      - name: flight_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_flights')
+                field: flight_id
+              config:
+                severity: warn
