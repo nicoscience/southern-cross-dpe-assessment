@@ -1,0 +1,60 @@
+name: release
+on:
+  workflow_call:
+    inputs:
+      env:            { type: string, required: true }   # DEV | PROD
+      gh_environment: { type: string, required: true }   # dev | production
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.gh_environment }}
+    env:
+      DB: AIRLINE_${{ inputs.env }}
+      SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: SVC_${{ inputs.env }}_DEPLOYER
+      SNOWFLAKE_ROLE: ${{ inputs.env }}_DEPLOYER
+      SNOWFLAKE_PRIVATE_KEY_PATH: /tmp/sf_key.p8
+      DBT_TARGET: ${{ inputs.env == 'PROD' && 'prod' || 'dev' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - name: Install tools
+        run: pip install -r requirements.txt && pipx install snowflake-cli
+
+      - name: Snowflake connection
+        env:
+          DEPLOYER_KEY: ${{ secrets.DEPLOYER_KEY }}
+        run: |
+          printf '%s\n' "$DEPLOYER_KEY" > /tmp/sf_key.p8 && chmod 600 /tmp/sf_key.p8
+          mkdir -p ~/.snowflake
+          cat > ~/.snowflake/connections.toml <<EOF
+          [ci]
+          account = "$SNOWFLAKE_ACCOUNT"
+          user = "$SNOWFLAKE_USER"
+          authenticator = "SNOWFLAKE_JWT"
+          private_key_file = "/tmp/sf_key.p8"
+          role = "$SNOWFLAKE_ROLE"
+          warehouse = "WH_TRANSFORM"
+          EOF
+          chmod 600 ~/.snowflake/connections.toml
+
+      - name: 1. Migrate
+        run: |
+          schemachange deploy --config-folder . -C ci \
+            --change-history-table "$DB.SCHEMACHANGE.CHANGE_HISTORY" \
+            --vars "{\"database\": \"$DB\"}"
+
+      - name: 2. dbt build
+        working-directory: dbt
+        env:
+          DBT_DATABASE: ${{ env.DB }}
+        run: dbt build --target "$DBT_TARGET" --profiles-dir .
+
+      - name: 3. Post-deploy checks
+        run: |
+          snow sql -c ci -q "SELECT version, script, status, installed_on FROM $DB.SCHEMACHANGE.CHANGE_HISTORY ORDER BY installed_on DESC LIMIT 5"
+          cd dbt && DBT_DATABASE="$DB" dbt source freshness --target "$DBT_TARGET" --profiles-dir .

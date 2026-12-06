@@ -1,0 +1,22 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+    paths: ["migrations/**", "dbt/**", "schemachange-config.yml", "requirements.txt"]
+  workflow_dispatch:            # manual run, used once for the PROD baseline
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false      # never interrupt a running migration
+
+jobs:
+  dev:
+    uses: ./.github/workflows/_release.yml
+    with: { env: DEV, gh_environment: dev }
+    secrets: inherit
+  prod:
+    needs: dev
+    uses: ./.github/workflows/_release.yml
+    with: { env: PROD, gh_environment: production }   # waits for approval
+    secrets: inherit
