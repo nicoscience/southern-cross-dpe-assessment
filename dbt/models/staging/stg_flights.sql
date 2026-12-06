@@ -23,6 +23,7 @@ typed as (
         coalesce(lower(delay_minutes) = 'late', try_to_number(delay_minutes) > 0, false) as is_delayed,
         try_to_decimal(distance_km, 10, 2)                      as distance_km,
         gate,
+        terminal,
         try_to_timestamp_ntz(last_updated, 'YYYY-MM-DD HH24:MI:SS') as last_updated,
         (passenger_count is not null and try_to_number(passenger_count) is null)
           or (delay_minutes is not null and try_to_number(delay_minutes) is null and lower(delay_minutes) <> 'late')

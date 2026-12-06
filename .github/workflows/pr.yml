@@ -20,16 +20,24 @@ jobs:
       SNOWFLAKE_ROLE: DEV_DEPLOYER
       SNOWFLAKE_PRIVATE_KEY_PATH: /tmp/sf_key.p8
     steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Versioned migrations are add-only
         run: |
           changed=$(git diff --name-status origin/${{ github.base_ref }}...HEAD -- 'migrations/V*' | grep -v '^A' || true)
-          if [ -n "$changed" ]; then echo "::error::Applied migrations are immutable"; echo "$changed"; exit 1; fi
+          if [ -n "$changed" ]; then
+            echo "::error::Applied migrations are immutable"
+            echo "$changed"
+            exit 1
+          fi
 
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11", cache: pip }
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
       - name: Install tools
         run: pip install -r requirements.txt && pipx install snowflake-cli
 
@@ -37,7 +45,8 @@ jobs:
         env:
           DEPLOYER_KEY: ${{ secrets.DEPLOYER_KEY }}
         run: |
-          printf '%s\n' "$DEPLOYER_KEY" > /tmp/sf_key.p8 && chmod 600 /tmp/sf_key.p8
+          printf '%s\n' "$DEPLOYER_KEY" > /tmp/sf_key.p8
+          chmod 600 /tmp/sf_key.p8
           mkdir -p ~/.snowflake
           cat > ~/.snowflake/connections.toml <<EOF
           [ci]
